@@ -27,7 +27,7 @@
 
 ## ✨ 改进点 (My Contributions)
 
-- **把异步调度记账抽成 56k events/s 的同步可执行模型**：模型只保留状态与转移，不依赖 anyio / 真实日志 / 沙箱；`accept→withdraw→僵尸丢弃` 5 步完整周期约 **1.1 µs/事件**（含不变量检查的 fuzz 吞吐约 **56,000 events/s**，20,000 轮基准）。
+- **把异步调度记账抽成 56k events/s 的同步可执行模型**：模型只保留状态与转移，不依赖 anyio / 真实日志 / 沙箱；`accept→withdraw→僵尸丢弃` 5 步完整周期约 **1.2 µs/事件**（含不变量检查的 fuzz 吞吐约 **56,000 events/s**，20,000 轮基准）。
 - **用不变量取代「挑几条路径写测试」**：10 条可读断言覆盖计数器、归属、分数摘除、uuid 防重、pending 残留等横切性质；**1000 seeds × 约 24,000 个合法事件交错 0 违例**，同时命中 `accepted=1965 / already_pending=1583 / stale=221 / closed=454` 四种结果（`unknown` 由单测覆盖）。
 - **给出「撤回即恒等」的可机检证据**：对带 `score_on_error` 的 error 记录与 unscored cancelled 记录分别做 `snapshot_requeue_state` 前后比对——计数器、`error_count`、进度分数、结果字典、日志记录、已消费 uuid 集合、pending 集合、键归属**逐项恢复**；`cancel_queued` 不是「大致还原」而是完整逆映射。
 - **守卫变异实验把防御代码变成可证伪命题**：关闭 `on_terminal` 解除武装 → seed=1 step=18 捕获 `stale-guard uuid leaks`；关闭 `_accepted_uuids` 记录 → seed=1 step=41 捕获 `error_count < 0`；关闭关闭时 pending 回滚 → seed=2 step=22 捕获 `pending ... prior uuid not accepted`。3/3 守卫生成可复现 witness。
